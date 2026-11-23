@@ -1,6 +1,6 @@
 {
   "name": "hello-sud-nodejs",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Sud GIP Auth SDK integration demo server",
   "main": "src/server.js",
@@ -15,6 +15,6 @@
   "dependencies": {
     "express": "^4.21.2",
     "dotenv": "^16.6.1",
-    "sud-gip-auth-nodejs": "2.0.0"
+    "sud-gip-auth-nodejs": "2.1.0"
   }
 }

@@ -30,8 +30,8 @@ function token(payload) {
     return `${content}.${createHmac('sha256', appSecret).update(content).digest('base64url')}`;
 }
 
-test('uses the public SDK 2.0.0 package', () => {
-    assert.equal(require('sud-gip-auth-nodejs/package.json').version, '2.0.0');
+test('uses SDK 2.1.0 package', () => {
+    assert.equal(require('sud-gip-auth-nodejs/package.json').version, '2.1.0');
 });
 
 test('configuration fails clearly without disclosing values', () => {

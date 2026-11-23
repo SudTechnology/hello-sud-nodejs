@@ -1,6 +1,6 @@
 # Sud GIP Auth Node.js Demo Server
 
-This example shows how to use **sud-gip-auth-nodejs 2.0.0** to build a demo server
+This example shows how to use **sud-gip-auth-nodejs 2.1.0** to build a demo server
 with Express controllers and services. The SDK signs and validates tokens; the
 server maps HTTP input, calls the SDK, and returns the Sud callback response format.
 
@@ -228,9 +228,16 @@ Serialize once in the sender, sign those bytes, and transmit exactly those bytes
 `src/app.js` captures a Buffer with `express.raw()` before the signature middleware.
 Inflation is disabled: compressed bodies are rejected, not transformed. No JSON,
 text, or URL-encoded parser may be inserted before this stage. The signature
-middleware appends the Buffer directly to the HMAC input and compares digest bytes
-with `timingSafeEqual`. Only after success does the route decode UTF-8 and parse JSON.
-See `src/middleware/callbackSignature.js` for the exact implementation.
+middleware delegates byte-preserving verification to the SDK. Only after success
+does the route decode UTF-8 and parse JSON.
+The middleware passes the original Buffer directly to `RequestSigner.verifySignature()`
+from the SDK. It contains no signature algorithm. See
+`src/middleware/callbackSignature.js` for the HTTP adapter.
+
+The SDK also exposes `generateSignature(timestamp, nonce, rawBody)` and
+`generateAuthorization(timestamp, nonce, rawBody)` for outgoing Sud API requests.
+The latter returns the `Sud-Auth ...` Authorization header value; callbacks continue
+to use the four `Sud-*` headers above.
 
 This signature recipe does **not** cover the HTTP method, path, or query string.
 The demo checks signature integrity but does not enforce timestamp freshness or
@@ -262,7 +269,7 @@ npm ls sud-gip-auth-nodejs
 npm test
 ```
 
-The dependency is pinned to **2.0.0 from the public npm registry**, not a local
+The dependency is pinned to **2.1.0 from the public npm registry**, not a local
 source reference. `npm test` starts isolated servers on available loopback ports,
 uses temporary test credentials, and runs unsigned and signed HTTP tests. Python 3
 is required. Tests include token generation, exchange, refresh, full user profiles,
@@ -318,7 +325,7 @@ apply any additional application policy in your server.
 
 ## References
 
-- [SDK package](https://www.npmjs.com/package/sud-gip-auth-nodejs/v/2.0.0)
+- [SDK package](https://www.npmjs.com/package/sud-gip-auth-nodejs/v/2.1.0)
 - [SDK source](https://github.com/SudTechnology/sud-gip-auth-nodejs)
 - [Sud getSSToken callback](https://docs.sud.tech/zh-CN/app/Server/HttpsCallback/get_sstoken.html)
 - [Express API](https://expressjs.com/en/4x/api.html)

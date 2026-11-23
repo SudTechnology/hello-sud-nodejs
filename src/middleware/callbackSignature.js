@@ -1,8 +1,9 @@
-const { createHmac, timingSafeEqual } = require('node:crypto');
+const { RequestSigner } = require('sud-gip-auth-nodejs');
 const { failure } = require('../response');
 
 /** Optional callback authentication; token verification remains mandatory afterward. */
 function callbackSignature(config) {
+    const signer = new RequestSigner(config.appId, config.appSecret);
     return (req, res, next) => {
         // This middleware is mounted at /api; only the exact getCode path is exempt.
         if (!config.verifySignature || req.path === '/getCode') {
@@ -22,12 +23,7 @@ function callbackSignature(config) {
         // decode/re-encode, or decompress the body before signing. Any byte change
         // changes the signature. The final newline is required even for an empty body.
         const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-        const expected = createHmac('sha1', config.appSecret)
-            .update(`${appId}\n${timestamp}\n${nonce}\n`, 'utf8')
-            .update(rawBody)
-            .update('\n')
-            .digest();
-        if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) {
+        if (!signer.verifySignature(appId, timestamp, nonce, rawBody, signature)) {
             return failure(res, 403, 'Callback signature verification failed');
         }
         // This recipe authenticates the body, not the URL/method/query. It does not
